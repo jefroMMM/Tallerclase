@@ -1,0 +1,24 @@
+services:
+  inventory:
+    build: .
+    container_name: inventory_app
+    ports:
+      - "5000:5000"
+    environment:
+      - INVENTORY_DB_PATH=/app/data/inventory.db
+      - FLASK_SECRET_KEY=dev-secret-key
+    volumes:
+      - inventory_data:/app/data
+      - ./reports:/app/reports
+
+  zap-scan:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    depends_on:
+      - inventory
+    volumes:
+      - ./reports:/zap/wrk
+      - ./zap-scan.sh:/zap-scan.sh
+    command: ["sh", "/zap-scan.sh"]
+
+volumes:
+  inventory_data:

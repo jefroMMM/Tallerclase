@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventario DAST</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #162033;
+      --muted: #5a6678;
+      --accent: #0b5fff;
+      --accent-2: #16a085;
+      --border: #dbe3ef;
+      --danger: #c0392b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #eaf1ff 0%, var(--bg) 30%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(11, 95, 255, 0.12);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.55;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(16, 32, 51, 0.05);
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+    }
+
+    .stat {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 8px 0 0;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    form {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--accent-2);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .notice {
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .notice.success { background: rgba(22, 160, 133, 0.12); color: #0f7c67; }
+    .notice.error { background: rgba(192, 57, 43, 0.12); color: var(--danger); }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .toolbar form {
+      grid-template-columns: minmax(220px, 1fr) auto;
+      align-items: end;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .muted { color: var(--muted); }
+
+    .empty {
+      padding: 24px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .stock-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stock-form input {
+      width: 90px;
+      margin: 0;
+    }
+
+    .footnote {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+    </section>
+
+    <section class="stats">
+      <article class="card">
+        <h3>Productos</h3>
+        <p class="stat">{{ total_items }}</p>
+      </article>
+      <article class="card">
+        <h3>Stock total</h3>
+        <p class="stat">{{ total_stock }}</p>
+      </article>
+      <article class="card">
+        <h3>Estado</h3>
+        <p class="stat">Activo</p>
+      </article>
+    </section>
+
+    <section class="layout">
+      <aside class="card">
+        <h2>Agregar producto</h2>
+        <form action="{{ url_for('add_item') }}" method="post">
+          <label>Nombre
+            <input type="text" name="name" placeholder="Laptop empresarial" required>
+          </label>
+          <label>SKU
+            <input type="text" name="sku" placeholder="SKU-100" required>
+          </label>
+          <label>Categoria
+            <input type="text" name="category" placeholder="Computadoras">
+          </label>
+          <label>Stock inicial
+            <input type="number" name="stock" value="0" min="0">
+          </label>
+          <button type="submit">Guardar</button>
+        </form>
+
+        <div class="footnote">
+          El panel lateral simula la operacion de inventario que ZAP inspecciona durante el escaneo.
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="toolbar">
+          <form action="{{ url_for('index') }}" method="get">
+            <label>
+              Buscar
+              <input type="text" name="q" value="{{ query }}" placeholder="teclado, SKU-001, perifericos">
+            </label>
+            <button type="submit" class="secondary">Filtrar</button>
+          </form>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="notice {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% if query %}
+          <p class="muted">Resultados para: <strong>{{ query }}</strong></p>
+        {% endif %}
+
+        {% if items %}
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>SKU</th>
+                <th>Categoria</th>
+                <th>Stock</th>
+                <th>Movimiento</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in items %}
+                <tr>
+                  <td>
+                    <strong>{{ item["name"] }}</strong><br>
+                    <span class="muted">Alta: {{ item["created_at"] }}</span>
+                  </td>
+                  <td>{{ item["sku"] }}</td>
+                  <td>{{ item["category"] }}</td>
+                  <td>{{ item["stock"] }}</td>
+                  <td>
+                    <form class="stock-form" action="{{ url_for('adjust_stock', item_id=item['id']) }}" method="post">
+                      <input type="number" name="delta" value="1" min="-9999" max="9999">
+                      <button type="submit">Aplicar</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div class="empty">No hay productos que coincidan con la busqueda.</div>
+        {% endif %}
+      </section>
+    </section>
+  </main>
+</body>
+</html>
